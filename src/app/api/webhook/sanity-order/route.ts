@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     console.log(`[Web Order Received] Processing Order ID: ${orderId}`);
 
     // Database Transaction එකක් හරහා ඕඩර් එකේ තියෙන හැම Item එකකම ස්ටොක් එක ලෝකල් ඩේටාබේස් එකෙන් අඩු කිරීම
-    await db.$transaction(async (tx) => {
+    await db.$transaction(async (tx: any) => {
       for (const item of items) {
         if (!item.sku || !item.quantity) continue;
 
