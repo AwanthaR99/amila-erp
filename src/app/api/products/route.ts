@@ -13,7 +13,7 @@ export async function POST(request: Request) {
 
 
     // 1. PostgreSQL Database Transaction එක ආරම්භ කිරීම
-    const newProduct = await db.$transaction(async (tx) => {
+    const newProduct = await db.$transaction(async (tx: any) => {
       // ලෝකල් ඩේටාබේස් එකේ Product එක ක්‍රියේට් කිරීම
       const product = await tx.product.create({
         data: {
