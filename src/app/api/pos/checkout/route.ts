@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const itemList = Array.isArray(items) ? items : [];
 
     // 1. PostgreSQL Database Transaction එකක් ඇතුළේ බිල සහ ස්ටොක් අඩු කිරීම සිදු කිරීම
-    const currentSale = await db.$transaction(async (tx) => {
+    const currentSale = await db.$transaction(async (tx: any) => {
       
       // එක් එක් Item එක සඳහා ස්ටොක් පරීක්ෂා කර අඩු කිරීම
       for (const item of itemList) {
