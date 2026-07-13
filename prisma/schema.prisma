@@ -1,0 +1,59 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. Core Product Table
+model Product {
+  id              String           @id @default(uuid())
+  title           String
+  basePrice       Decimal          // ෂොප් එකේ විකුණන මූලික මිල
+  costPrice       Decimal          // ඇඳුම නිෂ්පාදනයට හෝ මිලදී ගැනීමට ගිය වියදම
+  isSyncedToWeb   Boolean          @default(false) // "Publish to Web?" Toggle එක
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  variants        ProductVariant[]
+}
+
+// 2. Product Variant Table (මෙතන තමයි සැබෑ ස්ටොක් එක තියෙන්නේ)
+model ProductVariant {
+  id          String    @id @default(uuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku         String    @unique // Barcode එක හෝ Unique SKU එක
+  size        String    // S, M, L, XL, Free Size
+  color       String    // Red, Blue, Black, etc.
+  quantity    Int       // මෙන්න මේක තමයි ෂොප් එකයි වෙබ් එකයි දෙකම share කරගන්න Master Stock Count එක!
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  salesItems  SaleItem[]
+}
+
+// 3. In-Store Sales (POS Bills) Table
+model Sale {
+  id          String     @id @default(uuid())
+  billNumber  String     @unique // Cashier ට පේන සරල බිල් අංකය
+  totalAmount Decimal
+  discount    Decimal    @default(0)
+  netAmount   Decimal
+  paymentMode String     // CASH, CARD, ONLINE
+  createdAt   DateTime   @default(now())
+  
+  items       SaleItem[]
+}
+
+// 4. Individual Items inside a Bill
+model SaleItem {
+  id               String         @id @default(uuid())
+  saleId           String
+  sale             Sale           @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productVariantId String
+  productVariant   ProductVariant @relation(fields: [productVariantId], references: [sku])
+  qtySold          Int
+  unitPrice        Decimal
+  subTotal         Decimal
+}
